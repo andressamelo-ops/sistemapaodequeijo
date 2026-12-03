@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu Principal | Análise de Pão de Queijo</title>
+    <style>
+        :root {
+            --primary: #e67e22;
+            --primary-dark: #d35400;
+            --primary-light: #f39c12;
+            --secondary: #2c3e50;
+            --bg: #f8f4f0;
+            --card-bg: #ffffff;
+            --text: #2c3e50;
+            --text-muted: #7f8c8d;
+            --border: #e0d5c8;
+            --shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            --radius: 14px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(145deg, #f8f4f0 0%, #fdebd0 45%, #fad7a0 100%);
+            min-height: 100vh;
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 28px 24px 32px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(211, 84, 0, 0.25);
+        }
+
+        .header .logo {
+            font-size: 52px;
+            margin-bottom: 6px;
+            line-height: 1;
+        }
+
+        .header h1 {
+            font-size: 1.7rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .header p {
+            font-size: 0.95rem;
+            opacity: 0.92;
+        }
+
+        /* Main content */
+        .main {
+            flex: 1;
+            max-width: 960px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 36px 24px 48px;
+        }
+
+        .section-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--primary-dark);
+            margin-bottom: 18px;
+            text-align: center;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 28px 22px;
+            text-align: center;
+            text-decoration: none;
+            color: inherit;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: 1px solid transparent;
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
+            border-color: rgba(230, 126, 34, 0.3);
+        }
+
+        .card .icon {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #fef5e7 0%, #fdebd0 100%);
+        }
+
+        .card h2 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--secondary);
+            margin-bottom: 8px;
+        }
+
+        .card p {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            line-height: 1.45;
+            flex: 1;
+        }
+
+        .card .badge {
+            display: inline-block;
+            margin-top: 14px;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: #fef5e7;
+            color: var(--primary-dark);
+        }
+
+        /* Info box */
+        .info-box {
+            margin-top: 36px;
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 24px 28px;
+        }
+
+        .info-box h3 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--secondary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-box ol {
+            padding-left: 20px;
+            color: var(--text-muted);
+            font-size: 0.92rem;
+            line-height: 1.7;
+        }
+
+        .info-box li {
+            margin-bottom: 4px;
+        }
+
+        .info-box strong {
+            color: var(--primary-dark);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .footer span {
+            color: var(--primary-dark);
+            font-weight: 600;
+        }
+
+        /* Responsive */
+        @media (max-width: 520px) {
+            .header h1 {
+                font-size: 1.4rem;
+            }
+            .header .logo {
+                font-size: 42px;
+            }
+            .cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo">🧀</div>
+        <h1>Análise e Liberação de Pão de Queijo</h1>
+        <p>Sistema de controle de qualidade — Menu Principal</p>
+    </header>
+
+    <main class="main">
+        <p class="section-title">Módulos do Sistema</p>
+
+        <div class="cards">
+            <!-- Usuários -->
+            <a href="sistema-pao-de-queijo.html#usuarios" class="card">
+                <div class="icon">👤</div>
+                <h2>Usuários</h2>
+                <p>Cadastro de usuários do sistema (Analista e Gestor).</p>
+                <span class="badge">Entidade: Usuario</span>
+            </a>
+
+            <!-- Lotes -->
+            <a href="sistema-pao-de-queijo.html#lotes" class="card">
+                <div class="icon">📦</div>
+                <h2>Lotes</h2>
+                <p>Cadastro e controle dos lotes de produção de pão de queijo.</p>
+                <span class="badge">Entidade: Lote</span>
+            </a>
+
+            <!-- Análises -->
+            <a href="sistema-pao-de-queijo.html#analises" class="card">
+                <div class="icon">🔬</div>
+                <h2>Análises</h2>
+                <p>Registro de análises físicas e sensoriais vinculadas aos lotes.</p>
+                <span class="badge">Entidade: Analise</span>
+            </a>
+
+            <!-- Fotos -->
+            <a href="sistema-pao-de-queijo.html#fotos" class="card">
+                <div class="icon">📷</div>
+                <h2>Fotos</h2>
+                <p>Upload e gerenciamento de fotos das análises realizadas.</p>
+                <span class="badge">Entidade: Foto</span>
+            </a>
+        </div>
+
+        <div class="info-box">
+            <h3>📋 Fluxo recomendado de uso</h3>
+            <ol>
+                <li><strong>Usuários</strong> — Cadastre os analistas e gestores que utilizarão o sistema.</li>
+                <li><strong>Lotes</strong> — Registre os lotes de produção (número, data, produto e status).</li>
+                <li><strong>Análises</strong> — Realize e registre as análises vinculadas a cada lote (dados físicos + avaliação sensorial).</li>
+                <li><strong>Fotos</strong> — Anexe fotos das amostras analisadas, vinculadas à análise correspondente.</li>
+            </ol>
+        </div>
+    </main>
+
+    <footer class="footer">
+        Baseado no Diagrama de Classes UML · <span>Aplicativo de Análise e Liberação de Pão de Queijo</span>
+    </footer>
+</body>
+</html>

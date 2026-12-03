@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema - Análise e Liberação de Pão de Queijo</title>
+    <style>
+        :root {
+            --primary: #e67e22;
+            --primary-dark: #d35400;
+            --primary-light: #f39c12;
+            --secondary: #2c3e50;
+            --bg: #f8f4f0;
+            --card-bg: #ffffff;
+            --text: #2c3e50;
+            --text-muted: #7f8c8d;
+            --border: #e0d5c8;
+            --success: #27ae60;
+            --error: #e74c3c;
+            --info: #3498db;
+            --shadow: 0 8px 30px rgba(0,0,0,0.08);
+            --radius: 12px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(145deg, #f8f4f0 0%, #fdebd0 45%, #fad7a0 100%);
+            min-height: 100vh;
+            color: var(--text);
+        }
+
+        /* ========== TOP NAV ========== */
+        .topbar {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            box-shadow: 0 4px 16px rgba(211,84,0,0.3);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .topbar .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+
+        .topbar .brand span { font-size: 28px; }
+
+        .nav-btns {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btns button {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.25);
+            color: white;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .nav-btns button:hover,
+        .nav-btns button.active {
+            background: rgba(255,255,255,0.35);
+        }
+
+        .api-status {
+            padding: 9px 20px;
+            text-align: center;
+            font-size: 0.84rem;
+            background: #d6eaf8;
+            color: #1a5276;
+        }
+
+        .api-status.error { background: #fadbd8; color: #922b21; }
+        .api-status.success { background: #d5f5e3; color: #1e8449; }
+
+        /* ========== PAGES ========== */
+        .page { display: none; padding: 24px; max-width: 1100px; margin: 0 auto; }
+        .page.active { display: block; }
+
+        /* ========== HOME / MENU ========== */
+        .home-hero {
+            text-align: center;
+            margin-bottom: 32px;
+            padding-top: 12px;
+        }
+
+        .home-hero .logo { font-size: 56px; margin-bottom: 8px; }
+        .home-hero h1 { font-size: 1.6rem; color: var(--secondary); margin-bottom: 6px; }
+        .home-hero p { color: var(--text-muted); font-size: 0.95rem; }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .menu-card {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 26px 18px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 2px solid transparent;
+        }
+
+        .menu-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 14px 36px rgba(0,0,0,0.12);
+            border-color: rgba(230,126,34,0.35);
+        }
+
+        .menu-card .icon {
+            width: 68px; height: 68px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #fef5e7, #fdebd0);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 30px; margin: 0 auto 14px;
+        }
+
+        .menu-card h2 { font-size: 1.1rem; margin-bottom: 6px; color: var(--secondary); }
+        .menu-card p { font-size: 0.85rem; color: var(--text-muted); line-height: 1.4; }
+        .menu-card .badge {
+            display: inline-block; margin-top: 12px;
+            padding: 4px 12px; border-radius: 20px;
+            font-size: 0.72rem; font-weight: 600;
+            background: #fef5e7; color: var(--primary-dark);
+        }
+
+        .info-box {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 22px 26px;
+        }
+
+        .info-box h3 { font-size: 1rem; margin-bottom: 10px; color: var(--secondary); }
+        .info-box ol { padding-left: 20px; color: var(--text-muted); font-size: 0.9rem; line-height: 1.7; }
+        .info-box strong { color: var(--primary-dark); }
+
+        /* ========== COMMON UI ========== */
+        .page-title {
+            display: flex; align-items: center; justify-content: space-between;
+            flex-wrap: wrap; gap: 12px; margin-bottom: 20px;
+        }
+
+        .page-title h1 { font-size: 1.4rem; color: var(--secondary); }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        @media (max-width: 900px) {
+            .layout { grid-template-columns: 1fr; }
+        }
+
+        .card {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 14px 20px;
+            font-size: 1.05rem;
+            font-weight: 600;
+        }
+
+        .card-body { padding: 20px; }
+
+        .form-group { margin-bottom: 14px; }
+
+        .form-group label {
+            display: block; font-size: 0.82rem; font-weight: 600;
+            margin-bottom: 4px; color: var(--secondary);
+        }
+
+        .form-group label .req { color: var(--error); }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            background: #fafafa;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(230,126,34,0.15);
+            background: white;
+        }
+
+        textarea.form-control { resize: vertical; min-height: 70px; }
+
+        select.form-control {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%237f8c8d' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 32px;
+        }
+
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            padding: 10px 16px; border: none; border-radius: 8px;
+            font-size: 0.9rem; font-weight: 600; cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .btn:active { transform: scale(0.97); }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white; width: 100%;
+        }
+
+        .btn-primary:hover { background: linear-gradient(135deg, var(--primary-dark), #c0392b); }
+
+        .btn-secondary { background: #ecf0f1; color: var(--secondary); }
+        .btn-secondary:hover { background: #d5dbdb; }
+
+        .btn-danger { background: #fadbd8; color: #922b21; padding: 5px 10px; font-size: 0.78rem; }
+        .btn-danger:hover { background: #f5b7b1; }
+
+        .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+
+        .form-actions { display: flex; gap: 8px; margin-top: 6px; }
+        .form-actions .btn { flex: 1; }
+
+        .alert {
+            padding: 10px 14px; border-radius: 8px; margin-bottom: 14px;
+            font-size: 0.88rem; display: none;
+        }
+
+        .alert.show { display: block; }
+        .alert-success { background: #d5f5e3; color: #1e8449; border: 1px solid #a9dfbf; }
+        .alert-error { background: #fadbd8; color: #922b21; border: 1px solid #f5b7b1; }
+        .alert-info { background: #d6eaf8; color: #1a5276; border: 1px solid #aed6f1; }
+
+        .hint { font-size: 0.75rem; color: var(--text-muted); margin-top: 3px; }
+
+        .stats { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+
+        .stat-item {
+            background: #fef5e7; border-radius: 8px; padding: 8px 14px;
+            flex: 1; min-width: 80px; text-align: center;
+        }
+
+        .stat-item .value { font-size: 1.3rem; font-weight: 700; color: var(--primary-dark); }
+        .stat-item .label { font-size: 0.7rem; color: var(--text-muted); }
+
+        .section-title {
+            font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.5px; color: var(--primary-dark);
+            margin: 16px 0 8px; padding-bottom: 3px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-title:first-of-type { margin-top: 0; }
+
+        table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        thead { background: #fef5e7; }
+        th {
+            text-align: left; padding: 10px 12px; font-weight: 600;
+            color: var(--secondary); border-bottom: 2px solid var(--border);
+            white-space: nowrap;
+        }
+        td { padding: 10px 12px; border-bottom: 1px solid #f0e6d8; vertical-align: middle; }
+        tr:hover td { background: #fef9f3; }
+
+        .badge {
+            display: inline-block; padding: 3px 10px; border-radius: 20px;
+            font-size: 0.72rem; font-weight: 600; white-space: nowrap;
+        }
+
+        .badge-pendente { background: #fef5e7; color: #9a7b0a; }
+        .badge-analise { background: #d6eaf8; color: #1a5276; }
+        .badge-liberado, .badge-aprovado { background: #d5f5e3; color: #1e8449; }
+        .badge-reprovado { background: #fadbd8; color: #922b21; }
+        .badge-condicional { background: #d6eaf8; color: #1a5276; }
+
+        .empty-state { text-align: center; padding: 36px 16px; color: var(--text-muted); }
+        .empty-state .icon { font-size: 42px; margin-bottom: 10px; }
+
+        .actions-cell { display: flex; gap: 5px; flex-wrap: wrap; }
+
+        .table-wrapper { overflow-x: auto; }
+
+        .info-mini {
+            background: #fef9f3; border: 1px solid var(--border);
+            border-radius: 8px; padding: 8px 12px; font-size: 0.82rem;
+            margin-top: 6px; display: none;
+        }
+        .info-mini.show { display: block; }
+        .info-mini strong { color: var(--primary-dark); }
+
+        /* Upload */
+        .upload-area {
+            border: 2px dashed var(--border); border-radius: 10px;
+            padding: 20px 14px; text-align: center; cursor: pointer;
+            background: #fafafa; position: relative; transition: border-color 0.2s, background 0.2s;
+        }
+        .upload-area:hover, .upload-area.dragover { border-color: var(--primary); background: #fef5e7; }
+        .upload-area input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+        .upload-area .icon { font-size: 32px; margin-bottom: 6px; }
+        .upload-area p { font-size: 0.85rem; color: var(--text-muted); }
+        .upload-area .filename { font-size: 0.8rem; color: var(--primary-dark); font-weight: 600; margin-top: 4px; }
+
+        .preview-box { margin-top: 10px; display: none; text-align: center; }
+        .preview-box.show { display: block; }
+        .preview-box img { max-width: 100%; max-height: 160px; border-radius: 8px; border: 1px solid var(--border); }
+
+        .thumb {
+            width: 50px; height: 50px; object-fit: cover; border-radius: 6px;
+            border: 1px solid var(--border); cursor: pointer;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+            display: none; align-items: center; justify-content: center;
+            z-index: 1000; padding: 20px;
+        }
+        .modal-overlay.show { display: flex; }
+        .modal-content {
+            background: white; border-radius: 12px; max-width: 640px;
+            width: 100%; max-height: 90vh; overflow: auto; position: relative;
+        }
+        .modal-content img { width: 100%; display: block; border-radius: 12px 12px 0 0; }
+        .modal-body { padding: 14px 18px 18px; }
+        .modal-close {
+            position: absolute; top: 10px; right: 10px;
+            background: rgba(0,0,0,0.5); color: white; border: none;
+            width: 34px; height: 34px; border-radius: 50%;
+            font-size: 1.15rem; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .password-wrapper { position: relative; }
+        .toggle-password {
+            position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+            background: none; border: none; cursor: pointer; font-size: 1rem; color: var(--text-muted);
+        }
+
+        .password-strength { height: 4px; background: #eee; border-radius: 2px; margin-top: 5px; overflow: hidden; }
+        .password-strength-bar { height: 100%; width: 0; transition: width 0.3s, background 0.3s; }
+
+        .rel-box {
+            background: #fef9f3; border-left: 4px solid var(--primary);
+            padding: 12px 16px; border-radius: 0 8px 8px 0;
+            font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px;
+        }
+        .rel-box strong { color: var(--primary-dark); }
+    </style>
+</head>
+<body>
+
+<!-- ==================== TOPBAR ==================== -->
+<div class="topbar">
+    <div class="brand" onclick="navegar('home')">
+        <span>🧀</span> Pão de Queijo — Qualidade
+    </div>
+    <div id="apiStatus" class="api-status">Conectando ao banco de dados...</div>
+    <div class="nav-btns">
+        <button id="btn-home" class="active" onclick="navegar('home')">🏠 Menu</button>
+        <button id="btn-usuarios" onclick="navegar('usuarios')">👤 Usuários</button>
+        <button id="btn-lotes" onclick="navegar('lotes')">📦 Lotes</button>
+        <button id="btn-analises" onclick="navegar('analises')">🔬 Análises</button>
+        <button id="btn-fotos" onclick="navegar('fotos')">📷 Fotos</button>
+    </div>
+</div>
+
+<!-- ==================== HOME ==================== -->
+<div id="page-home" class="page active">
+    <div class="home-hero">
+        <div class="logo">🧀</div>
+        <h1>Análise e Liberação de Pão de Queijo</h1>
+        <p>Sistema de controle de qualidade baseado no Diagrama de Classes UML</p>
+    </div>
+
+    <div class="cards-grid">
+        <div class="menu-card" onclick="navegar('usuarios')">
+            <div class="icon">👤</div>
+            <h2>Usuários</h2>
+            <p>Cadastro de Analistas e Gestores do sistema.</p>
+            <span class="badge">Usuario → Analista / Gestor</span>
+        </div>
+        <div class="menu-card" onclick="navegar('lotes')">
+            <div class="icon">📦</div>
+            <h2>Lotes</h2>
+            <p>Cadastro e controle dos lotes de produção.</p>
+            <span class="badge">Usuario registra → Lote</span>
+        </div>
+        <div class="menu-card" onclick="navegar('analises')">
+            <div class="icon">🔬</div>
+            <h2>Análises</h2>
+            <p>Análises físicas e sensoriais dos lotes.</p>
+            <span class="badge">Lote possui → Analise</span>
+        </div>
+        <div class="menu-card" onclick="navegar('fotos')">
+            <div class="icon">📷</div>
+            <h2>Fotos</h2>
+            <p>Registro fotográfico das análises.</p>
+            <span class="badge">Analise possui → Foto</span>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== USUÁRIOS ==================== -->
+<div id="page-usuarios" class="page">
+    <div class="page-title">
+        <h1>👤 Cadastro de Usuários</h1>
+    </div>
+    <div class="rel-box">
+        <strong>Relacionamento:</strong> Usuario (especializado em Analista e Gestor) registra Lotes.
+    </div>
+
+    <div class="layout">
+        <div class="card">
+            <div class="card-header" id="tituloUsuario">Novo Usuário</div>
+            <div class="card-body">
+                <div id="alertUsuario" class="alert"></div>
+                <form id="formUsuario" onsubmit="salvarUsuario(event)">
+                    <input type="hidden" id="usuarioId">
+                    <div class="form-group">
+                        <label>Nome completo <span class="req">*</span></label>
+                        <input type="text" id="uNome" class="form-control" placeholder="Ex: Maria Silva" required minlength="3">
+                    </div>
+                    <div class="form-group">
+                        <label>E-mail <span class="req">*</span></label>
+                        <input type="email" id="uEmail" class="form-control" placeholder="maria@empresa.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Senha <span class="req">*</span></label>
+                        <div class="password-wrapper">
+                            <input type="password" id="uSenha" class="form-control" placeholder="Mínimo 6 caracteres" minlength="6">
+                            <button type="button" class="toggle-password" onclick="togglePass('uSenha')">👁️</button>
+                        </div>
+                        <div class="password-strength"><div id="uStrength" class="password-strength-bar"></div></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Confirmar senha <span class="req">*</span></label>
+                        <div class="password-wrapper">
+                            <input type="password" id="uSenha2" class="form-control" placeholder="Repita a senha">
+                            <button type="button" class="toggle-password" onclick="togglePass('uSenha2')">👁️</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Perfil <span class="req">*</span></label>
+                        <select id="uPerfil" class="form-control" required>
+                            <option value="" disabled selected>Selecione</option>
+                            <option value="Analista">Analista</option>
+                            <option value="Gestor">Gestor</option>
+                        </select>
+                        <p class="hint">Analista realiza análises · Gestor aprova e visualiza relatórios</p>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="btnSalvarUsuario">Cadastrar</button>
+                        <button type="button" class="btn btn-secondary" id="btnCancelUsuario" style="display:none" onclick="resetUsuario()">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">Usuários Cadastrados</div>
+            <div class="card-body">
+                <div class="stats">
+                    <div class="stat-item"><div class="value" id="statUTotal">0</div><div class="label">Total</div></div>
+                    <div class="stat-item"><div class="value" id="statUAnalista">0</div><div class="label">Analistas</div></div>
+                    <div class="stat-item"><div class="value" id="statUGestor">0</div><div class="label">Gestores</div></div>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Ações</th></tr></thead>
+                        <tbody id="tabelaUsuarios"></tbody>
+                    </table>
+                </div>
+                <div id="emptyUsuarios" class="empty-state" style="display:none">
+                    <div class="icon">👤</div><p>Nenhum usuário cadastrado.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== LOTES ==================== -->
+<div id="page-lotes" class="page">
+    <div class="page-title">
+        <h1>📦 Gestão de Lotes</h1>
+    </div>
+    <div class="rel-box">
+        <strong>Relacionamento:</strong> Usuario registra Lote · Lote possui 0..* Analise
+    </div>
+
+    <div class="layout">
+        <div class="card">
+            <div class="card-header" id="tituloLote">Novo Lote</div>
+            <div class="card-body">
+                <div id="alertLote" class="alert"></div>
+                <form id="formLote" onsubmit="salvarLote(event)">
+                    <input type="hidden" id="loteId">
+                    <div class="form-group">
+                        <label>Número do Lote <span class="req">*</span></label>
+                        <input type="text" id="lNumero" class="form-control" placeholder="Ex: LQ-2026-001" required maxlength="30">
+                    </div>
+                    <div class="form-group">
+                        <label>Data de Fabricação <span class="req">*</span></label>
+                        <input type="date" id="lData" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Produto <span class="req">*</span></label>
+                        <input type="text" id="lProduto" class="form-control" placeholder="Pão de Queijo Tradicional" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Status <span class="req">*</span></label>
+                        <select id="lStatus" class="form-control" required>
+                            <option value="" disabled selected>Selecione</option>
+                            <option value="Pendente">Pendente</option>
+                            <option value="Em Análise">Em Análise</option>
+                            <option value="Liberado">Liberado</option>
+                            <option value="Reprovado">Reprovado</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Observações</label>
+                        <textarea id="lObs" class="form-control" placeholder="Opcional" maxlength="500"></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="btnSalvarLote">Cadastrar Lote</button>
+                        <button type="button" class="btn btn-secondary" id="btnCancelLote" style="display:none" onclick="resetLote()">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">Lotes Cadastrados</div>
+            <div class="card-body">
+                <div class="stats">
+                    <div class="stat-item"><div class="value" id="statLTotal">0</div><div class="label">Total</div></div>
+                    <div class="stat-item"><div class="value" id="statLAnalise">0</div><div class="label">Em Análise</div></div>
+                    <div class="stat-item"><div class="value" id="statLLiberado">0</div><div class="label">Liberados</div></div>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead><tr><th>Nº Lote</th><th>Produto</th><th>Fabricação</th><th>Status</th><th>Ações</th></tr></thead>
+                        <tbody id="tabelaLotes"></tbody>
+                    </table>
+                </div>
+                <div id="emptyLotes" class="empty-state" style="display:none">
+                    <div class="icon">📦</div><p>Nenhum lote cadastrado.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== ANÁLISES ==================== -->
+<div id="page-analises" class="page">
+    <div class="page-title">
+        <h1>🔬 Gestão de Análises</h1>
+    </div>
+    <div class="rel-box">
+        <strong>Relacionamento:</strong> Lote possui Analise · Analise possui DadosFisicos + AvaliacaoSensorial · Analise gera Relatorio
+    </div>
+
+    <div class="layout">
+        <div class="card">
+            <div class="card-header" id="tituloAnalise">Nova Análise</div>
+            <div class="card-body">
+                <div id="alertAnalise" class="alert"></div>
+                <form id="formAnalise" onsubmit="salvarAnalise(event)">
+                    <input type="hidden" id="analiseId">
+                    <div class="section-title">Vínculo com Lote</div>
+                    <div class="form-group">
+                        <label>Lote <span class="req">*</span></label>
+                        <select id="aLoteId" class="form-control" required onchange="mostrarInfoLote()">
+                            <option value="" disabled selected>Selecione o lote</option>
+                        </select>
+                        <div id="infoLote" class="info-mini"></div>
+                    </div>
+                    <div class="section-title">Dados da Análise</div>
+                    <div class="form-group">
+                        <label>Data da Análise <span class="req">*</span></label>
+                        <input type="date" id="aData" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Resultado <span class="req">*</span></label>
+                        <select id="aResultado" class="form-control" required>
+                            <option value="" disabled selected>Selecione</option>
+                            <option value="Aprovado">Aprovado</option>
+                            <option value="Reprovado">Reprovado</option>
+                            <option value="Pendente">Pendente</option>
+                            <option value="Condicional">Condicional</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Observações</label>
+                        <textarea id="aObs" class="form-control" maxlength="600"></textarea>
+                    </div>
+                    <div class="section-title">Dados Físicos (opcional)</div>
+                    <div class="form-group">
+                        <label>Peso (g)</label>
+                        <input type="number" id="aPeso" class="form-control" step="0.1" min="0" placeholder="25.5">
+                    </div>
+                    <div class="form-group">
+                        <label>Tamanho (mm)</label>
+                        <input type="number" id="aTamanho" class="form-control" step="0.1" min="0" placeholder="40">
+                    </div>
+                    <div class="form-group">
+                        <label>Crescimento (%)</label>
+                        <input type="number" id="aCrescimento" class="form-control" step="0.1" min="0" placeholder="15.2">
+                    </div>
+                    <div class="section-title">Avaliação Sensorial (opcional)</div>
+                    <div class="form-group">
+                        <label>Visual</label>
+                        <input type="text" id="aVisual" class="form-control" placeholder="Cor dourada uniforme" maxlength="100">
+                    </div>
+                    <div class="form-group">
+                        <label>Olfato</label>
+                        <input type="text" id="aOlfato" class="form-control" placeholder="Aroma de queijo" maxlength="100">
+                    </div>
+                    <div class="form-group">
+                        <label>Sabor</label>
+                        <input type="text" id="aSabor" class="form-control" placeholder="Sabor intenso" maxlength="100">
+                    </div>
+                    <div class="form-group">
+                        <label>Textura</label>
+                        <input type="text" id="aTextura" class="form-control" placeholder="Crocante por fora" maxlength="100">
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="btnSalvarAnalise">Registrar Análise</button>
+                        <button type="button" class="btn btn-secondary" id="btnCancelAnalise" style="display:none" onclick="resetAnalise()">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">Análises Registradas</div>
+            <div class="card-body">
+                <div class="stats">
+                    <div class="stat-item"><div class="value" id="statATotal">0</div><div class="label">Total</div></div>
+                    <div class="stat-item"><div class="value" id="statAAprovado">0</div><div class="label">Aprovados</div></div>
+                    <div class="stat-item"><div class="value" id="statAReprovado">0</div><div class="label">Reprovados</div></div>
+                    <div class="stat-item"><div class="value" id="statAPendente">0</div><div class="label">Pendentes</div></div>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead><tr><th>Lote</th><th>Data</th><th>Resultado</th><th>Obs.</th><th>Ações</th></tr></thead>
+                        <tbody id="tabelaAnalises"></tbody>
+                    </table>
+                </div>
+                <div id="emptyAnalises" class="empty-state" style="display:none">
+                    <div class="icon">🔬</div><p>Nenhuma análise. Cadastre lotes primeiro.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== FOTOS ==================== -->
+<div id="page-fotos" class="page">
+    <div class="page-title">
+        <h1>📷 Gestão de Fotos</h1>
+    </div>
+    <div class="rel-box">
+        <strong>Relacionamento:</strong> Analise possui 0..* Foto
+    </div>
+
+    <div class="layout">
+        <div class="card">
+            <div class="card-header" id="tituloFoto">Nova Foto</div>
+            <div class="card-body">
+                <div id="alertFoto" class="alert"></div>
+                <form id="formFoto" onsubmit="salvarFoto(event)">
+                    <input type="hidden" id="fotoId">
+                    <input type="hidden" id="fBase64">
+                    <div class="section-title">Vínculo com Análise</div>
+                    <div class="form-group">
+                        <label>Análise <span class="req">*</span></label>
+                        <select id="fAnaliseId" class="form-control" required onchange="mostrarInfoAnalise()">
+                            <option value="" disabled selected>Selecione a análise</option>
+                        </select>
+                        <div id="infoAnalise" class="info-mini"></div>
+                    </div>
+                    <div class="section-title">Dados da Foto</div>
+                    <div class="form-group">
+                        <label>Imagem <span class="req">*</span></label>
+                        <div class="upload-area" id="uploadArea">
+                            <input type="file" id="fArquivo" accept="image/*" onchange="processarImagem(this.files[0])">
+                            <div class="icon">📷</div>
+                            <p>Clique ou arraste uma imagem</p>
+                            <div class="filename" id="fNomeArquivo"></div>
+                        </div>
+                        <div class="preview-box" id="fPreview"><img id="fPreviewImg" alt="Preview"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Legenda</label>
+                        <input type="text" id="fLegenda" class="form-control" placeholder="Aspecto externo do produto" maxlength="150">
+                    </div>
+                    <div class="form-group">
+                        <label>Data de Upload <span class="req">*</span></label>
+                        <input type="date" id="fData" class="form-control" required>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="btnSalvarFoto">Salvar Foto</button>
+                        <button type="button" class="btn btn-secondary" id="btnCancelFoto" style="display:none" onclick="resetFoto()">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">Fotos Cadastradas</div>
+            <div class="card-body">
+                <div class="stats">
+                    <div class="stat-item"><div class="value" id="statFTotal">0</div><div class="label">Total</div></div>
+                    <div class="stat-item"><div class="value" id="statFAnalises">0</div><div class="label">Análises c/ Foto</div></div>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead><tr><th>Foto</th><th>Lote</th><th>Legenda</th><th>Data</th><th>Ações</th></tr></thead>
+                        <tbody id="tabelaFotos"></tbody>
+                    </table>
+                </div>
+                <div id="emptyFotos" class="empty-state" style="display:none">
+                    <div class="icon">📸</div><p>Nenhuma foto. Cadastre análises primeiro.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Foto -->
+<div class="modal-overlay" id="modalFoto" onclick="fecharModal(event)">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <button class="modal-close" onclick="fecharModal()">&times;</button>
+        <img id="modalImg" alt="Foto">
+        <div class="modal-body">
+            <p id="modalLegenda" style="font-weight:600;margin-bottom:4px"></p>
+            <p id="modalInfo" style="font-size:0.88rem;color:#7f8c8d"></p>
+        </div>
+    </div>
+</div>
+
+<script>
+// ==================== MYSQL API ====================
+const KEYS = {
+    usuarios: 'pdq_usuarios',
+    lotes: 'pdq_lotes',
+    analises: 'pdq_analises',
+    fotos: 'pdq_fotos'
+};
+
+const dataStore = { usuarios: [], lotes: [], analises: [], fotos: [] };
+
+async function apiRequest(path, options = {}) {
+    const response = await fetch(`/api${path}`, {
+        ...options,
+        headers: { 'Content-Type': 'application/json', ...options.headers }
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || `Falha na API (${response.status}).`);
+    return result;
+}
+
+function setApiStatus(message, state) {
+    const element = document.getElementById('apiStatus');
+    element.textContent = message;
+    element.className = `api-status ${state || ''}`.trim();
+}
+
+
+function getData(key) {
+    const resource = Object.keys(KEYS).find(name => KEYS[name] === key);
+
+    return resource
+        ? dataStore[resource].map(item => ({ ...item }))
+        : [];
+}
+
+
+async function setData(key, data) {
+    const resource = Object.keys(KEYS).find(name => KEYS[name] === key);
+    if (!resource) throw new Error('Coleção de dados desconhecida.');
+    const previous = dataStore[resource];
+    const upsert = data.filter(item => {
+        const existing = previous.find(record => record.id === item.id);
+        return !existing || JSON.stringify(existing) !== JSON.stringify(item);
+    });
+    const currentIds = new Set(data.map(item => item.id));
+    const deleteIds = previous.filter(item => !currentIds.has(item.id)).map(item => item.id);
+    dataStore[resource] = await apiRequest(`/${resource}`, {
+        method: 'PUT',
+        body: JSON.stringify({ upsert, deleteIds })
+    });
+    return dataStore[resource];
+}
+
+async function carregarDados() {
+    const saved = await apiRequest('/data');
+    const isDatabaseEmpty = Object.values(saved).every(items => items.length === 0);
+    if (isDatabaseEmpty) {
+        const antigos = {};
+        for (const [resource, key] of Object.entries(KEYS)) {
+            try {
+                antigos[resource] = JSON.parse(localStorage.getItem(key) || '[]');
+            } catch {
+                antigos[resource] = [];
+            }
+        }
+        if (Object.values(antigos).some(items => items.length > 0)) {
+            for (const [resource, items] of Object.entries(antigos)) {
+                if (items.length) {
+                    await apiRequest(`/${resource}`, {
+                        method: 'PUT',
+                        body: JSON.stringify({ upsert: items, deleteIds: [] })
+                    });
+                }
+            }
+            for (const key of Object.values(KEYS)) localStorage.removeItem(key);
+            setApiStatus('Conectado ao MySQL. Dados antigos do navegador foram importados.', 'success');
+        } else {
+            setApiStatus('Conectado ao MySQL.', 'success');
+        }
+    } else {
+        setApiStatus('Conectado ao MySQL.', 'success');
+    }
+
+    const data = isDatabaseEmpty ? await apiRequest('/data') : saved;
+    for (const resource of Object.keys(dataStore)) dataStore[resource] = data[resource];
+}
+function uid() {
+    return crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2);
+}
+function fmtData(iso) {
+    if (!iso) return '—';
+    const [y,m,d] = iso.split('-');
+    return `${d}/${m}/${y}`;
+}
+function esc(t) {
+    if (!t) return '';
+    const d = document.createElement('div');
+    d.textContent = t;
+    return d.innerHTML;
+}
+function hoje() {
+    return new Date().toISOString().split('T')[0];
+}
+function badgeStatus(s) {
+    const map = {
+        'Pendente': 'badge-pendente',
+        'Em Análise': 'badge-analise',
+        'Liberado': 'badge-liberado',
+        'Reprovado': 'badge-reprovado',
+        'Aprovado': 'badge-aprovado',
+        'Condicional': 'badge-condicional'
+    };
+    return `<span class="badge ${map[s] || 'badge-pendente'}">${esc(s)}</span>`;
+}
+function showAlert(id, msg, type) {
+    const el = document.getElementById(id);
+    el.innerHTML = msg;
+    el.className = 'alert alert-' + type + ' show';
+    setTimeout(() => el.classList.remove('show'), 4000);
+}
+
+// ==================== NAVEGAÇÃO ====================
+function navegar(pagina) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-btns button').forEach(b => b.classList.remove('active'));
+
+    document.getElementById('page-' + pagina).classList.add('active');
+    const btn = document.getElementById('btn-' + pagina);
+    if (btn) btn.classList.add('active');
+
+    // Atualiza selects dependentes ao entrar na página
+    if (pagina === 'analises') preencherSelectLotes();
+    if (pagina === 'fotos') preencherSelectAnalises();
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ==================== USUÁRIOS ====================
+document.getElementById('uSenha').addEventListener('input', function () {
+    const v = this.value;
+    let s = 0;
+    if (v.length >= 6) s += 25;
+    if (v.length >= 8) s += 15;
+    if (/[A-Z]/.test(v)) s += 20;
+    if (/[0-9]/.test(v)) s += 20;
+    if (/[^A-Za-z0-9]/.test(v)) s += 20;
+    const bar = document.getElementById('uStrength');
+    bar.style.width = s + '%';
+    bar.style.background = s < 40 ? '#e74c3c' : s < 70 ? '#f39c12' : '#27ae60';
+});
+
+function togglePass(id) {
+    const el = document.getElementById(id);
+    el.type = el.type === 'password' ? 'text' : 'password';
+}
+
+async function salvarUsuario(e) {
+    e.preventDefault();
+    const id = document.getElementById('usuarioId').value;
+    const nome = document.getElementById('uNome').value.trim();
+    const email = document.getElementById('uEmail').value.trim();
+    const senha = document.getElementById('uSenha').value;
+    const senha2 = document.getElementById('uSenha2').value;
+    const perfil = document.getElementById('uPerfil').value;
+
+    if (!nome || !email || !perfil || (!id && !senha)) {
+        showAlert('alertUsuario', 'Preencha todos os campos obrigatórios.', 'error');
+        return;
+    }
+    if (senha && senha.length < 6) {
+        showAlert('alertUsuario', 'Senha deve ter no mínimo 6 caracteres.', 'error');
+        return;
+    }
+    if ((senha || senha2) && senha !== senha2) {
+        showAlert('alertUsuario', 'As senhas não coincidem.', 'error');
+        return;
+    }
+
+    let lista = getData(KEYS.usuarios);
+    if (lista.some(u => u.email.toLowerCase() === email.toLowerCase() && u.id !== id)) {
+        showAlert('alertUsuario', 'Já existe um usuário com este e-mail.', 'error');
+        return;
+    }
+
+    if (id) {
+        const i = lista.findIndex(u => u.id === id);
+        if (i >= 0) lista[i] = { ...lista[i], nome, email, perfil, senha };
+    } else {
+        lista.push({ id: uid(), nome, email, senha, perfil, criadoEm: new Date().toISOString() });
+    }
+    try {
+        await setData(KEYS.usuarios, lista);
+        renderUsuarios();
+        resetUsuario();
+        showAlert('alertUsuario', id
+            ? `Usuário <strong>${esc(nome)}</strong> atualizado!`
+            : `Usuário <strong>${esc(nome)}</strong> cadastrado como <strong>${esc(perfil)}</strong>!`, 'success');
+    } catch (error) {
+        showAlert('alertUsuario', `Erro ao salvar usuário: ${esc(error.message)}`, 'error');
+    }
+}
+
+function renderUsuarios() {
+    const lista = getData(KEYS.usuarios);
+    document.getElementById('statUTotal').textContent = lista.length;
+    document.getElementById('statUAnalista').textContent = lista.filter(u => u.perfil === 'Analista').length;
+    document.getElementById('statUGestor').textContent = lista.filter(u => u.perfil === 'Gestor').length;
+
+    const tbody = document.getElementById('tabelaUsuarios');
+    const empty = document.getElementById('emptyUsuarios');
+
+    if (!lista.length) {
+        tbody.innerHTML = '';
+        empty.style.display = 'block';
+        return;
+    }
+    empty.style.display = 'none';
+    tbody.innerHTML = lista.map(u => `
+        <tr>
+            <td><strong>${esc(u.nome)}</strong></td>
+            <td>${esc(u.email)}</td>
+            <td>${badgeStatus(u.perfil === 'Analista' ? 'Em Análise' : 'Liberado').replace('Em Análise', u.perfil).replace('Liberado', u.perfil)}</td>
+            <td class="actions-cell">
+                <button class="btn btn-secondary btn-sm" onclick="editarUsuario('${u.id}')">Editar</button>
+                <button class="btn btn-danger btn-sm" onclick="excluirUsuario('${u.id}')">Excluir</button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function editarUsuario(id) {
+    const u = getData(KEYS.usuarios).find(x => x.id === id);
+    if (!u) return;
+    document.getElementById('usuarioId').value = u.id;
+    document.getElementById('uNome').value = u.nome;
+    document.getElementById('uEmail').value = u.email;
+    document.getElementById('uSenha').value = u.senha || '';
+    document.getElementById('uSenha2').value = u.senha || '';
+    document.getElementById('uPerfil').value = u.perfil;
+    document.getElementById('tituloUsuario').textContent = 'Editar Usuário';
+    document.getElementById('btnSalvarUsuario').textContent = 'Salvar Alterações';
+    document.getElementById('btnCancelUsuario').style.display = 'inline-flex';
+}
+
+async function excluirUsuario(id) {
+    if (!confirm('Excluir este usuário?')) return;
+    try {
+        await setData(KEYS.usuarios, getData(KEYS.usuarios).filter(u => u.id !== id));
+        renderUsuarios();
+        showAlert('alertUsuario', 'Usuário excluído.', 'success');
+        resetUsuario();
+    } catch (error) {
+        showAlert('alertUsuario', `Erro ao excluir usuário: ${esc(error.message)}`, 'error');
+    }
+}
+
+function resetUsuario() {
+    document.getElementById('formUsuario').reset();
+    document.getElementById('usuarioId').value = '';
+    document.getElementById('tituloUsuario').textContent = 'Novo Usuário';
+    document.getElementById('btnSalvarUsuario').textContent = 'Cadastrar';
+    document.getElementById('btnCancelUsuario').style.display = 'none';
+    document.getElementById('uStrength').style.width = '0';
+}
+
+// ==================== LOTES ====================
+async function salvarLote(e) {
+    e.preventDefault();
+    const id = document.getElementById('loteId').value;
+    const numeroLote = document.getElementById('lNumero').value.trim();
+    const dataFabricacao = document.getElementById('lData').value;
+    const produto = document.getElementById('lProduto').value.trim();
+    const status = document.getElementById('lStatus').value;
+    const observacoes = document.getElementById('lObs').value.trim();
+
+    if (!numeroLote || !dataFabricacao || !produto || !status) {
+        showAlert('alertLote', 'Preencha todos os campos obrigatórios.', 'error');
+        return;
+    }
+
+    let lista = getData(KEYS.lotes);
+    if (lista.some(l => l.numeroLote.toLowerCase() === numeroLote.toLowerCase() && l.id !== id)) {
+        showAlert('alertLote', 'Já existe um lote com este número.', 'error');
+        return;
+    }
+
+    if (id) {
+        const i = lista.findIndex(l => l.id === id);
+        if (i >= 0) lista[i] = { ...lista[i], numeroLote, dataFabricacao, produto, status, observacoes };
+    } else {
+        lista.push({ id: uid(), numeroLote, dataFabricacao, produto, status, observacoes, criadoEm: new Date().toISOString() });
+    }
+    try {
+        await setData(KEYS.lotes, lista);
+        renderLotes();
+        resetLote();
+        showAlert('alertLote', id
+            ? `Lote <strong>${esc(numeroLote)}</strong> atualizado!`
+            : `Lote <strong>${esc(numeroLote)}</strong> cadastrado!`, 'success');
+    } catch (error) {
+        showAlert('alertLote', `Erro ao salvar lote: ${esc(error.message)}`, 'error');
+    }
+}
+
+function renderLotes() {
+    const lista = getData(KEYS.lotes);
+    document.getElementById('statLTotal').textContent = lista.length;
+    document.getElementById('statLAnalise').textContent = lista.filter(l => l.status === 'Em Análise').length;
+    document.getElementById('statLLiberado').textContent = lista.filter(l => l.status === 'Liberado').length;
+
+    const tbody = document.getElementById('tabelaLotes');
+    const empty = document.getElementById('emptyLotes');
+
+    if (!lista.length) {
+        tbody.innerHTML = '';
+        empty.style.display = 'block';
+        return;
+    }
+    empty.style.display = 'none';
+    tbody.innerHTML = lista
+        .sort((a,b) => new Date(b.dataFabricacao) - new Date(a.dataFabricacao))
+        .map(l => `
+        <tr>
+            <td><strong>${esc(l.numeroLote)}</strong></td>
+            <td>${esc(l.produto)}</td>
+            <td>${fmtData(l.dataFabricacao)}</td>
+            <td>${badgeStatus(l.status)}</td>
+            <td class="actions-cell">
+                <button class="btn btn-secondary btn-sm" onclick="editarLote('${l.id}')">Editar</button>
+                <button class="btn btn-danger btn-sm" onclick="excluirLote('${l.id}')">Excluir</button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function editarLote(id) {
+    const l = getData(KEYS.lotes).find(x => x.id === id);
+    if (!l) return;
+    document.getElementById('loteId').value = l.id;
+    document.getElementById('lNumero').value = l.numeroLote;
+    document.getElementById('lData').value = l.dataFabricacao;
+    document.getElementById('lProduto').value = l.produto;
+    document.getElementById('lStatus').value = l.status;
+    document.getElementById('lObs').value = l.observacoes || '';
+    document.getElementById('tituloLote').textContent = 'Editar Lote';
+    document.getElementById('btnSalvarLote').textContent = 'Salvar Alterações';
+    document.getElementById('btnCancelLote').style.display = 'inline-flex';
+}
+
+async function excluirLote(id) {
+    if (!confirm('Excluir este lote? As análises vinculadas permanecerão, mas sem referência.')) return;
+    try {
+        await setData(KEYS.lotes, getData(KEYS.lotes).filter(l => l.id !== id));
+        renderLotes();
+        showAlert('alertLote', 'Lote excluído.', 'success');
+        resetLote();
+    } catch (error) {
+        showAlert('alertLote', `Erro ao excluir lote: ${esc(error.message)}`, 'error');
+    }
+}
+
+function resetLote() {
+    document.getElementById('formLote').reset();
+    document.getElementById('loteId').value = '';
+    document.getElementById('lData').value = hoje();
+    document.getElementById('tituloLote').textContent = 'Novo Lote';
+    document.getElementById('btnSalvarLote').textContent = 'Cadastrar Lote';
+    document.getElementById('btnCancelLote').style.display = 'none';
+}
+
+// ==================== ANÁLISES ====================
+function preencherSelectLotes() {
+    const lotes = getData(KEYS.lotes);
+    const sel = document.getElementById('aLoteId');
+    const atual = sel.value;
+    sel.innerHTML = '<option value="" disabled selected>Selecione o lote</option>';
+    if (!lotes.length) {
+        sel.innerHTML += '<option disabled>Nenhum lote — cadastre em Lotes</option>';
+        return;
+    }
+    lotes.sort((a,b) => a.numeroLote.localeCompare(b.numeroLote)).forEach(l => {
+        const o = document.createElement('option');
+        o.value = l.id;
+        o.textContent = `${l.numeroLote} — ${l.produto}`;
+        sel.appendChild(o);
+    });
+    if (atual && [...sel.options].some(o => o.value === atual)) sel.value = atual;
+}
+
+function mostrarInfoLote() {
+    const id = document.getElementById('aLoteId').value;
+    const l = getData(KEYS.lotes).find(x => x.id === id);
+    const box = document.getElementById('infoLote');
+    if (l) {
+        box.innerHTML = `<strong>${esc(l.numeroLote)}</strong> · ${esc(l.produto)}<br>Fabricação: ${fmtData(l.dataFabricacao)} · Status: ${esc(l.status)}`;
+        box.classList.add('show');
+    } else box.classList.remove('show');
+}
+
+async function salvarAnalise(e) {
+    e.preventDefault();
+    const id = document.getElementById('analiseId').value;
+    const loteId = document.getElementById('aLoteId').value;
+    const dataAnalise = document.getElementById('aData').value;
+    const resultado = document.getElementById('aResultado').value;
+    const observacoes = document.getElementById('aObs').value.trim();
+    const peso = document.getElementById('aPeso').value;
+    const tamanho = document.getElementById('aTamanho').value;
+    const crescimento = document.getElementById('aCrescimento').value;
+    const visual = document.getElementById('aVisual').value.trim();
+    const olfato = document.getElementById('aOlfato').value.trim();
+    const sabor = document.getElementById('aSabor').value.trim();
+    const textura = document.getElementById('aTextura').value.trim();
+
+    if (!loteId || !dataAnalise || !resultado) {
+        showAlert('alertAnalise', 'Preencha Lote, Data e Resultado.', 'error');
+        return;
+    }
+
+    const lote = getData(KEYS.lotes).find(l => l.id === loteId);
+    if (!lote) {
+        showAlert('alertAnalise', 'Lote não encontrado. Cadastre o lote primeiro.', 'error');
+        return;
+    }
+
+    const dados = {
+        loteId, dataAnalise, resultado, observacoes,
+        dadosFisicos: {
+            peso: peso ? parseFloat(peso) : null,
+            tamanho: tamanho ? parseFloat(tamanho) : null,
+            crescimento: crescimento ? parseFloat(crescimento) : null
+        },
+        avaliacaoSensorial: { visual: visual || null, olfato: olfato || null, sabor: sabor || null, textura: textura || null }
+    };
+
+    let lista = getData(KEYS.analises);
+    if (id) {
+        const i = lista.findIndex(a => a.id === id);
+        if (i >= 0) lista[i] = { ...lista[i], ...dados };
+    } else {
+        lista.push({ id: uid(), ...dados, criadoEm: new Date().toISOString() });
+    }
+    try {
+        await setData(KEYS.analises, lista);
+        renderAnalises();
+        resetAnalise();
+        showAlert('alertAnalise', id
+            ? `Análise do lote <strong>${esc(lote.numeroLote)}</strong> atualizada!`
+            : `Análise do lote <strong>${esc(lote.numeroLote)}</strong> registrada!`, 'success');
+    } catch (error) {
+        showAlert('alertAnalise', `Erro ao salvar análise: ${esc(error.message)}`, 'error');
+    }
+}
+
+function renderAnalises() {
+    const lista = getData(KEYS.analises);
+    const lotes = getData(KEYS.lotes);
+    document.getElementById('statATotal').textContent = lista.length;
+    document.getElementById('statAAprovado').textContent = lista.filter(a => a.resultado === 'Aprovado').length;
+    document.getElementById('statAReprovado').textContent = lista.filter(a => a.resultado === 'Reprovado').length;
+    document.getElementById('statAPendente').textContent = lista.filter(a => a.resultado === 'Pendente').length;
+
+    const tbody = document.getElementById('tabelaAnalises');
+    const empty = document.getElementById('emptyAnalises');
+
+    if (!lista.length) {
+        tbody.innerHTML = '';
+        empty.style.display = 'block';
+        return;
+    }
+    empty.style.display = 'none';
+    tbody.innerHTML = lista
+        .sort((a,b) => new Date(b.dataAnalise) - new Date(a.dataAnalise))
+        .map(a => {
+            const lote = lotes.find(l => l.id === a.loteId);
+            const num = lote ? lote.numeroLote : '(lote removido)';
+            const obs = a.observacoes ? (a.observacoes.length > 30 ? a.observacoes.slice(0,30)+'…' : a.observacoes) : '—';
+            return `
+            <tr>
+                <td><strong>${esc(num)}</strong></td>
+                <td>${fmtData(a.dataAnalise)}</td>
+                <td>${badgeStatus(a.resultado)}</td>
+                <td title="${esc(a.observacoes||'')}">${esc(obs)}</td>
+                <td class="actions-cell">
+                    <button class="btn btn-secondary btn-sm" onclick="editarAnalise('${a.id}')">Editar</button>
+                    <button class="btn btn-danger btn-sm" onclick="excluirAnalise('${a.id}')">Excluir</button>
+                </td>
+            </tr>`;
+        }).join('');
+}
+
+function editarAnalise(id) {
+    const a = getData(KEYS.analises).find(x => x.id === id);
+    if (!a) return;
+    preencherSelectLotes();
+    document.getElementById('analiseId').value = a.id;
+    document.getElementById('aLoteId').value = a.loteId;
+    document.getElementById('aData').value = a.dataAnalise;
+    document.getElementById('aResultado').value = a.resultado;
+    document.getElementById('aObs').value = a.observacoes || '';
+    document.getElementById('aPeso').value = a.dadosFisicos?.peso ?? '';
+    document.getElementById('aTamanho').value = a.dadosFisicos?.tamanho ?? '';
+    document.getElementById('aCrescimento').value = a.dadosFisicos?.crescimento ?? '';
+    document.getElementById('aVisual').value = a.avaliacaoSensorial?.visual || '';
+    document.getElementById('aOlfato').value = a.avaliacaoSensorial?.olfato || '';
+    document.getElementById('aSabor').value = a.avaliacaoSensorial?.sabor || '';
+    document.getElementById('aTextura').value = a.avaliacaoSensorial?.textura || '';
+    mostrarInfoLote();
+    document.getElementById('tituloAnalise').textContent = 'Editar Análise';
+    document.getElementById('btnSalvarAnalise').textContent = 'Salvar Alterações';
+    document.getElementById('btnCancelAnalise').style.display = 'inline-flex';
+}
+
+async function excluirAnalise(id) {
+    if (!confirm('Excluir esta análise?')) return;
+    try {
+        await setData(KEYS.analises, getData(KEYS.analises).filter(a => a.id !== id));
+        renderAnalises();
+        showAlert('alertAnalise', 'Análise excluída.', 'success');
+        resetAnalise();
+    } catch (error) {
+        showAlert('alertAnalise', `Erro ao excluir análise: ${esc(error.message)}`, 'error');
+    }
+}
+
+function resetAnalise() {
+    document.getElementById('formAnalise').reset();
+    document.getElementById('analiseId').value = '';
+    document.getElementById('aData').value = hoje();
+    document.getElementById('infoLote').classList.remove('show');
+    document.getElementById('tituloAnalise').textContent = 'Nova Análise';
+    document.getElementById('btnSalvarAnalise').textContent = 'Registrar Análise';
+    document.getElementById('btnCancelAnalise').style.display = 'none';
+    preencherSelectLotes();
+}
+
+// ==================== FOTOS ====================
+function preencherSelectAnalises() {
+    const analises = getData(KEYS.analises);
+    const lotes = getData(KEYS.lotes);
+    const sel = document.getElementById('fAnaliseId');
+    const atual = sel.value;
+    sel.innerHTML = '<option value="" disabled selected>Selecione a análise</option>';
+    if (!analises.length) {
+        sel.innerHTML += '<option disabled>Nenhuma análise — cadastre em Análises</option>';
+        return;
+    }
+    analises.sort((a,b) => new Date(b.dataAnalise) - new Date(a.dataAnalise)).forEach(a => {
+        const lote = lotes.find(l => l.id === a.loteId);
+        const o = document.createElement('option');
+        o.value = a.id;
+        o.textContent = `${lote ? lote.numeroLote : '?'} · ${fmtData(a.dataAnalise)} · ${a.resultado}`;
+        sel.appendChild(o);
+    });
+    if (atual && [...sel.options].some(o => o.value === atual)) sel.value = atual;
+}
+
+function mostrarInfoAnalise() {
+    const id = document.getElementById('fAnaliseId').value;
+    const a = getData(KEYS.analises).find(x => x.id === id);
+    const box = document.getElementById('infoAnalise');
+    if (a) {
+        const lote = getData(KEYS.lotes).find(l => l.id === a.loteId);
+        box.innerHTML = `<strong>Lote ${esc(lote ? lote.numeroLote : '?')}</strong> · Resultado: ${esc(a.resultado)}<br>Data análise: ${fmtData(a.dataAnalise)}`;
+        box.classList.add('show');
+    } else box.classList.remove('show');
+}
+
+// Upload
+const uploadArea = document.getElementById('uploadArea');
+uploadArea.addEventListener('dragover', e => { e.preventDefault(); uploadArea.classList.add('dragover'); });
+uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('dragover'));
+uploadArea.addEventListener('drop', e => {
+    e.preventDefault();
+    uploadArea.classList.remove('dragover');
+    const f = e.dataTransfer.files[0];
+    if (f && f.type.startsWith('image/')) processarImagem(f);
+});
+
+function processarImagem(file) {
+    if (!file || !file.type.startsWith('image/')) {
+        showAlert('alertFoto', 'Selecione apenas imagens.', 'error');
+        return;
+    }
+    if (file.size > 2.5 * 1024 * 1024) {
+        showAlert('alertFoto', 'Imagem muito grande (máx. 2,5 MB).', 'error');
+        return;
+    }
+    document.getElementById('fNomeArquivo').textContent = file.name;
+    const reader = new FileReader();
+    reader.onload = e => {
+        document.getElementById('fBase64').value = e.target.result;
+        document.getElementById('fPreviewImg').src = e.target.result;
+        document.getElementById('fPreview').classList.add('show');
+    };
+    reader.readAsDataURL(file);
+}
+
+async function salvarFoto(e) {
+    e.preventDefault();
+    const id = document.getElementById('fotoId').value;
+    const analiseId = document.getElementById('fAnaliseId').value;
+    const legenda = document.getElementById('fLegenda').value.trim();
+    const dataUpload = document.getElementById('fData').value;
+    let caminho = document.getElementById('fBase64').value;
+
+    if (!analiseId || !dataUpload) {
+        showAlert('alertFoto', 'Preencha Análise e Data.', 'error');
+        return;
+    }
+    if (!caminho && !id) {
+        showAlert('alertFoto', 'Selecione uma imagem.', 'error');
+        return;
+    }
+
+    const analise = getData(KEYS.analises).find(a => a.id === analiseId);
+    if (!analise) {
+        showAlert('alertFoto', 'Análise não encontrada.', 'error');
+        return;
+    }
+
+    let lista = getData(KEYS.fotos);
+    if (id) {
+        const i = lista.findIndex(f => f.id === id);
+        if (i >= 0) {
+            if (!caminho) caminho = lista[i].caminhoArquivo;
+            lista[i] = { ...lista[i], analiseId, legenda, dataUpload, caminhoArquivo: caminho };
+        }
+    } else {
+        lista.push({ id: uid(), analiseId, caminhoArquivo: caminho, legenda, dataUpload, criadoEm: new Date().toISOString() });
+    }
+    try {
+        await setData(KEYS.fotos, lista);
+        renderFotos();
+        resetFoto();
+        showAlert('alertFoto', id ? 'Foto atualizada!' : 'Foto salva com sucesso!', 'success');
+    } catch (error) {
+        showAlert('alertFoto', `Erro ao salvar foto: ${esc(error.message)}`, 'error');
+    }
+}
+
+function renderFotos() {
+    const lista = getData(KEYS.fotos);
+    const analises = getData(KEYS.analises);
+    const lotes = getData(KEYS.lotes);
+
+    document.getElementById('statFTotal').textContent = lista.length;
+    document.getElementById('statFAnalises').textContent = new Set(lista.map(f => f.analiseId)).size;
+
+    const tbody = document.getElementById('tabelaFotos');
+    const empty = document.getElementById('emptyFotos');
+
+    if (!lista.length) {
+        tbody.innerHTML = '';
+        empty.style.display = 'block';
+        return;
+    }
+    empty.style.display = 'none';
+    tbody.innerHTML = lista
+        .sort((a,b) => new Date(b.dataUpload) - new Date(a.dataUpload))
+        .map(f => {
+            const analise = analises.find(a => a.id === f.analiseId);
+            const lote = analise ? lotes.find(l => l.id === analise.loteId) : null;
+            const ref = lote ? lote.numeroLote : (analise ? 'Análise s/ lote' : '(removido)');
+            const leg = f.legenda ? (f.legenda.length > 28 ? f.legenda.slice(0,28)+'…' : f.legenda) : '—';
+            return `
+            <tr>
+                <td><img src="${f.caminhoArquivo}" class="thumb" onclick="verFoto('${f.id}')" title="Ampliar"></td>
+                <td><strong>${esc(ref)}</strong></td>
+                <td title="${esc(f.legenda||'')}">${esc(leg)}</td>
+                <td>${fmtData(f.dataUpload)}</td>
+                <td class="actions-cell">
+                    <button class="btn btn-secondary btn-sm" onclick="verFoto('${f.id}')">Ver</button>
+                    <button class="btn btn-secondary btn-sm" onclick="editarFoto('${f.id}')">Editar</button>
+                    <button class="btn btn-danger btn-sm" onclick="excluirFoto('${f.id}')">Excluir</button>
+                </td>
+            </tr>`;
+        }).join('');
+}
+
+function verFoto(id) {
+    const f = getData(KEYS.fotos).find(x => x.id === id);
+    if (!f) return;
+    const analise = getData(KEYS.analises).find(a => a.id === f.analiseId);
+    const lote = analise ? getData(KEYS.lotes).find(l => l.id === analise.loteId) : null;
+    document.getElementById('modalImg').src = f.caminhoArquivo;
+    document.getElementById('modalLegenda').textContent = f.legenda || 'Sem legenda';
+    document.getElementById('modalInfo').textContent = `Lote: ${lote ? lote.numeroLote : '—'} · Upload: ${fmtData(f.dataUpload)}`;
+    document.getElementById('modalFoto').classList.add('show');
+}
+
+function fecharModal(e) {
+    if (e && e.target !== e.currentTarget && !e.target.classList.contains('modal-close')) return;
+    document.getElementById('modalFoto').classList.remove('show');
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharModal(); });
+
+function editarFoto(id) {
+    const f = getData(KEYS.fotos).find(x => x.id === id);
+    if (!f) return;
+    preencherSelectAnalises();
+    document.getElementById('fotoId').value = f.id;
+    document.getElementById('fAnaliseId').value = f.analiseId;
+    document.getElementById('fLegenda').value = f.legenda || '';
+    document.getElementById('fData').value = f.dataUpload;
+    document.getElementById('fBase64').value = f.caminhoArquivo;
+    document.getElementById('fPreviewImg').src = f.caminhoArquivo;
+    document.getElementById('fPreview').classList.add('show');
+    document.getElementById('fNomeArquivo').textContent = 'Imagem atual (escolha outra para substituir)';
+    mostrarInfoAnalise();
+    document.getElementById('tituloFoto').textContent = 'Editar Foto';
+    document.getElementById('btnSalvarFoto').textContent = 'Salvar Alterações';
+    document.getElementById('btnCancelFoto').style.display = 'inline-flex';
+}
+
+async function excluirFoto(id) {
+    if (!confirm('Excluir esta foto?')) return;
+    try {
+        await setData(KEYS.fotos, getData(KEYS.fotos).filter(f => f.id !== id));
+        renderFotos();
+        showAlert('alertFoto', 'Foto excluída.', 'success');
+        resetFoto();
+    } catch (error) {
+        showAlert('alertFoto', `Erro ao excluir foto: ${esc(error.message)}`, 'error');
+    }
+}
+
+function resetFoto() {
+    document.getElementById('formFoto').reset();
+    document.getElementById('fotoId').value = '';
+    document.getElementById('fBase64').value = '';
+    document.getElementById('fData').value = hoje();
+    document.getElementById('fPreview').classList.remove('show');
+    document.getElementById('fNomeArquivo').textContent = '';
+    document.getElementById('infoAnalise').classList.remove('show');
+    document.getElementById('tituloFoto').textContent = 'Nova Foto';
+    document.getElementById('btnSalvarFoto').textContent = 'Salvar Foto';
+    document.getElementById('btnCancelFoto').style.display = 'none';
+    preencherSelectAnalises();
+}
+
+// ==================== INIT ====================
+document.addEventListener('DOMContentLoaded', async () => {
+    document.getElementById('lData').value = hoje();
+    document.getElementById('aData').value = hoje();
+    document.getElementById('fData').value = hoje();
+
+    try {
+        await carregarDados();
+        renderUsuarios();
+        renderLotes();
+        renderAnalises();
+        renderFotos();
+        const page = window.location.hash.slice(1);
+        if (['usuarios', 'lotes', 'analises', 'fotos'].includes(page)) navegar(page);
+    } catch (error) {
+        setApiStatus(`Não foi possível conectar ao MySQL: ${error.message}. Inicie o servidor e confira a configuração.`, 'error');
+        renderUsuarios();
+        renderLotes();
+        renderAnalises();
+        renderFotos();
+    }
+});
+</script>
+</body>
+</html>
